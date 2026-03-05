@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pricetotal.ui.theme.PriceTotalTheme
 import org.intellij.lang.annotations.JdkConstants
 
@@ -53,23 +54,18 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun PriceTotal(modifier: Modifier = Modifier) {
+fun PriceTotal(modifier: Modifier = Modifier, totalViewModel: TotalViewModel = viewModel()) {
     if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT) {
-        PriceTotalPortrait(modifier)
+        PriceTotalPortrait(modifier, totalViewModel)
     }
     else {
-        PriceTotalLandscape(modifier)
+        PriceTotalLandscape(modifier, totalViewModel)
     }
 }
 
 @Composable
-fun PriceTotalPortrait(modifier: Modifier = Modifier) {
-    var price1 by remember { mutableStateOf("") }
-    var price2 by remember { mutableStateOf("") }
-    var price3 by remember { mutableStateOf("") }
-    var subtotal by remember { mutableDoubleStateOf(0.0) }
-    var tax by remember {mutableDoubleStateOf(0.0)}
-    var total by remember {mutableDoubleStateOf(0.0)}
+fun PriceTotalPortrait(modifier: Modifier = Modifier, totalViewModel: TotalViewModel) {
+
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -93,8 +89,8 @@ fun PriceTotalPortrait(modifier: Modifier = Modifier) {
             )
             TextField(
                 modifier = Modifier.padding(5.dp),
-                value = price1,
-                onValueChange = { price1 = it },
+                value = totalViewModel.price1,
+                onValueChange = { totalViewModel.price1 = it },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
@@ -110,8 +106,8 @@ fun PriceTotalPortrait(modifier: Modifier = Modifier) {
             )
             TextField(
                 modifier = Modifier.padding(5.dp),
-                value = price2,
-                onValueChange = { price2 = it },
+                value = totalViewModel.price2,
+                onValueChange = { totalViewModel.price2 = it },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
@@ -127,8 +123,8 @@ fun PriceTotalPortrait(modifier: Modifier = Modifier) {
             )
             TextField(
                 modifier = Modifier.padding(5.dp),
-                value = price3,
-                onValueChange = { price3 = it },
+                value = totalViewModel.price3,
+                onValueChange = { totalViewModel.price3 = it },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
@@ -145,7 +141,7 @@ fun PriceTotalPortrait(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(5.dp),
             )
             Text(
-                text = String.format("$%.2f", subtotal),
+                text = String.format("$%.2f", totalViewModel.subtotal),
                 fontSize = 30.sp,
                 textAlign = TextAlign.Right
             )
@@ -162,7 +158,7 @@ fun PriceTotalPortrait(modifier: Modifier = Modifier) {
                 //modifier = Modifier.padding(5.dp),
             )
             Text(
-                text = String.format("$%.2f",tax),
+                text = String.format("$%.2f",totalViewModel.tax),
                 fontSize = 30.sp,
                 textAlign = TextAlign.Right
             )
@@ -179,16 +175,17 @@ fun PriceTotalPortrait(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(5.dp),
             )
             Text(
-                text = String.format("$%.2f",total),
+                text = String.format("$%.2f",totalViewModel.total),
                 fontSize = 30.sp,
                 textAlign = TextAlign.Right
             )
         }
         Button(
             onClick = {
-                subtotal = price1.toDouble() + price2.toDouble() + price3.toDouble()
-                tax = subtotal * 0.06
-                total = subtotal + tax
+                totalViewModel.subtotal = totalViewModel.price1.toDouble() +
+                        totalViewModel.price2.toDouble() + totalViewModel.price3.toDouble()
+                totalViewModel.tax = totalViewModel.subtotal * 0.06
+                totalViewModel.total = totalViewModel.subtotal + totalViewModel.tax
             }
         ) {
             Text("Compute")
@@ -198,13 +195,8 @@ fun PriceTotalPortrait(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PriceTotalLandscape(modifier: Modifier = Modifier) {
-    var price1 by remember { mutableStateOf("") }
-    var price2 by remember { mutableStateOf("") }
-    var price3 by remember { mutableStateOf("") }
-    var subtotal by remember { mutableDoubleStateOf(0.0) }
-    var tax by remember {mutableDoubleStateOf(0.0)}
-    var total by remember {mutableDoubleStateOf(0.0)}
+fun PriceTotalLandscape(modifier: Modifier = Modifier, totalViewModel: TotalViewModel) {
+
     Row(
         modifier = modifier.fillMaxWidth()
     ) {
@@ -229,8 +221,8 @@ fun PriceTotalLandscape(modifier: Modifier = Modifier) {
                 )
                 TextField(
                     modifier = Modifier.padding(5.dp),
-                    value = price1,
-                    onValueChange = { price1 = it },
+                    value = totalViewModel.price1,
+                    onValueChange = { totalViewModel.price1 = it },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
                 )
@@ -246,8 +238,8 @@ fun PriceTotalLandscape(modifier: Modifier = Modifier) {
                 )
                 TextField(
                     modifier = Modifier.padding(5.dp),
-                    value = price2,
-                    onValueChange = { price2 = it },
+                    value = totalViewModel.price2,
+                    onValueChange = { totalViewModel.price2 = it },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
                 )
@@ -263,8 +255,8 @@ fun PriceTotalLandscape(modifier: Modifier = Modifier) {
                 )
                 TextField(
                     modifier = Modifier.padding(5.dp),
-                    value = price3,
-                    onValueChange = { price3 = it },
+                    value = totalViewModel.price3,
+                    onValueChange = { totalViewModel.price3 = it },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
                 )
@@ -286,7 +278,7 @@ fun PriceTotalLandscape(modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(5.dp),
                 )
                 Text(
-                    text = String.format("$%.2f", subtotal),
+                    text = String.format("$%.2f", totalViewModel.subtotal),
                     fontSize = 30.sp,
                     textAlign = TextAlign.Right
                 )
@@ -303,7 +295,7 @@ fun PriceTotalLandscape(modifier: Modifier = Modifier) {
                     //modifier = Modifier.padding(5.dp),
                 )
                 Text(
-                    text = String.format("$%.2f",tax),
+                    text = String.format("$%.2f",totalViewModel.tax),
                     fontSize = 30.sp,
                     textAlign = TextAlign.Right
                 )
@@ -320,16 +312,17 @@ fun PriceTotalLandscape(modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(5.dp),
                 )
                 Text(
-                    text = String.format("$%.2f",total),
+                    text = String.format("$%.2f",totalViewModel.total),
                     fontSize = 30.sp,
                     textAlign = TextAlign.Right
                 )
             }
             Button(
                 onClick = {
-                    subtotal = price1.toDouble() + price2.toDouble() + price3.toDouble()
-                    tax = subtotal * 0.06
-                    total = subtotal + tax
+                    totalViewModel.subtotal = totalViewModel.price1.toDouble() +
+                            totalViewModel.price2.toDouble() + totalViewModel.price3.toDouble()
+                    totalViewModel.tax = totalViewModel.subtotal * 0.06
+                    totalViewModel.total = totalViewModel.subtotal + totalViewModel.tax
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
